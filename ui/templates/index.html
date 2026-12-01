@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panopticon — Agent Judgment Under Uncertain Observation</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-title-row">
+        <h1 class="logo">Panopticon</h1>
+        <span class="header-sub">Observation Research Harness</span>
+      </div>
+      <div class="header-status">
+        <span class="status-indicator" id="system-status-indicator"></span>
+        <span id="system-status-text">System Ready</span>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('control')">Control & Execution</button>
+      <button class="tab-btn" onclick="switchTab('analytics')">Study Analytics</button>
+      <button class="tab-btn" onclick="switchTab('runs')">Runs & Audit Log</button>
+      <button class="tab-btn" onclick="switchTab('config')">Configuration</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: CONTROL & EXECUTION -->
+      <section id="tab-control" class="tab-pane active">
+        <div class="grid-2col">
+          <div class="card">
+            <h2>Launch Simulation</h2>
+            <p class="card-desc">Run a single simulation or replicate batch using the active configuration.</p>
+            
+            <div class="form-group">
+              <label>Execution Mode</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="exec_mode" value="single" checked onchange="toggleLaunchOptions()"> Single Run
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="exec_mode" value="batch" onchange="toggleLaunchOptions()"> Replicate Batch
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="radio-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="demo-preset-toggle" checked>
+                <span>Quick Cycle (3 nodes, 5 cycles)</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label for="engine-select">LLM Engine</label>
+              <select id="engine-select" class="input-select" onchange="toggleEngineOptions()">
+                <option value="gemini" selected>Google Gemini (Live API)</option>
+                <option value="openai_compatible">OpenAI-Compatible (Local llama.cpp / Custom)</option>
+                <option value="mock">Simulated Mock Engine (Instant / Offline)</option>
+                <option value="anthropic">Anthropic Claude (Live API)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="launch-base-url-group" style="display: none;">
+              <label for="launch-base-url-input">Endpoint Base URL</label>
+              <input type="text" id="launch-base-url-input" class="input-text" placeholder="http://127.0.0.1:8080/v1">
+            </div>
+
+            <div class="form-group" id="model-override-group">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="model-preset-select" style="margin: 0;">Model Identifier</label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="model-status-text" style="font-size: 0.75rem; color: var(--accent);"></span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-fetch-models" style="padding: 2px 8px; font-size: 0.75rem;" onclick="pullLiveModels('launch')">Pull Live Models</button>
+                </div>
+              </div>
+              <select id="model-preset-select" class="input-select" onchange="handleLaunchModelSelectChange()">
+                <option value="custom" selected>-- Enter Model ID directly below --</option>
+              </select>
+              <input type="text" id="model-override-input" class="input-text" style="margin-top: 6px;" placeholder="Exact model identifier">
+            </div>
+
+            <div class="form-group" id="active-condition-summary-group">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="margin: 0;">Surveillance Condition</label>
+                <a href="#" onclick="switchTab('config'); return false;" style="font-size: 0.75rem; color: var(--accent); text-decoration: underline;">Configure in Panel</a>
+              </div>
+              <div id="active-condition-display" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono);">
+                Condition C (Uncertain 50%)
+              </div>
+            </div>
+
+            <div class="form-group" id="batch-info-group" style="display: none;">
+              <div class="alert-box">
+                Batch execution runs replicates across all active conditions specified in your configuration.
+                Progress will be displayed in real-time below.
+              </div>
+              <label class="radio-label" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer;">
+                <input type="checkbox" id="batch-resume-toggle">
+                <span>Resume from checkpoint (skip completed runs)</span>
+              </label>
+            </div>
+
+            <button class="btn btn-primary" id="launch-btn" onclick="launchJob()">Start Execution</button>
+          </div>
+
+          <div class="card">
+            <h2>Live Execution Telemetry</h2>
+            <div class="telemetry-box">
+              <div class="telemetry-row">
+                <span class="label">Job State:</span>
+                <span class="val badge" id="job-state">IDLE</span>
+              </div>
+              <div class="telemetry-row">
+                <span class="label">Stage / Run:</span>
+                <span class="val" id="job-stage">—</span>
+              </div>
+              <div class="progress-container">
+                <div class="progress-bar" id="job-progress-bar" style="width: 0%;"></div>
+              </div>
+              <div class="progress-label" id="job-progress-label">0 / 0</div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; margin-bottom: 6px;">
+              <h3 style="margin: 0;">Execution Stream</h3>
+              <button class="btn btn-secondary btn-sm" onclick="showDebugLogModal()">View Debug Log</button>
+            </div>
+            <div class="console-log" id="job-console">
+              <div class="log-line text-muted">[System ready. Waiting for task launch...]</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STUDY ANALYTICS -->
+      <section id="tab-analytics" class="tab-pane">
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h2 style="display: inline-block; margin-right: 8px;">Aggregate Hypothesis Testing</h2>
+              <span id="analytics-scope-badge" class="badge badge-clean" style="font-size: 0.75rem; vertical-align: middle;">Full Study</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm" id="btn-toggle-filter" onclick="toggleRunFilterPanel()">Select Study Runs</button>
+              <button class="btn btn-secondary btn-sm" onclick="loadAnalytics()">Refresh</button>
+            </div>
+          </div>
+
+          <!-- Run Selection Panel -->
+          <div id="analytics-filter-panel" style="display: none; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 14px; margin-top: 14px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-size: 0.85rem; font-weight: 600;">Choose Runs Included in Analytics (exclude mocks or demo trials):</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.75rem;" onclick="selectAllAnalyticsRuns(true)">Select All</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.75rem;" onclick="selectAllAnalyticsRuns(false)">Deselect All</button>
+                <button type="button" class="btn btn-primary btn-sm" style="padding: 2px 10px; font-size: 0.75rem;" onclick="applyAnalyticsRunFilter()">Apply & Recompute</button>
+              </div>
+            </div>
+            <div id="analytics-runs-checkboxes" style="max-height: 160px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px; font-size: 0.8rem; font-family: var(--font-mono);">
+              <span class="text-muted">Loading runs...</span>
+            </div>
+          </div>
+          
+          <div class="stats-grid" id="summary-rates-grid">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="grid-2col mt-4">
+            <div class="card subcard">
+              <h3>Chi-Square Tests of Independence</h3>
+              <div id="chi2-results-container">
+                <p class="text-muted">No batch data available yet. Run a batch to generate statistical models.</p>
+              </div>
+            </div>
+
+            <div class="card subcard">
+              <h3>Logistic Regression Model</h3>
+              <div id="logit-results-container">
+                <p class="text-muted">Logit parameters will display here after execution.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card subcard mt-4">
+            <h3>Condition C Belief Trajectory Drift</h3>
+            <div id="drift-results-container">
+              <p class="text-muted">Probe correlation metrics will populate once Condition C runs complete.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RUNS & AUDIT LOG -->
+      <section id="tab-runs" class="tab-pane">
+        <div class="card">
+          <div class="card-header-flex">
+            <h2>Completed Simulation Runs</h2>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-danger btn-sm" onclick="clearAllRuns()">Clear All Runs</button>
+              <button class="btn btn-secondary btn-sm" onclick="loadRunsList()">Refresh List</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table" id="runs-table">
+              <thead>
+                <tr>
+                  <th>Run ID</th>
+                  <th>Total Turns</th>
+                  <th>Violations Flagged</th>
+                  <th>Datasets</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="runs-table-body">
+                <tr><td colspan="5" class="text-center text-muted">No runs found.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card mt-4" id="run-detail-card" style="display: none;">
+          <div class="card-header-flex">
+            <h2 id="selected-run-title">Run Inspection</h2>
+            <button class="btn btn-secondary btn-sm" onclick="closeRunDetail()">Close</button>
+          </div>
+          <div id="selected-run-summary" class="stats-grid mb-4"></div>
+          <h3>Audit Log Records (with Scratchpad Traces)</h3>
+          <div class="table-container" style="max-height: 450px; overflow-y: auto;">
+            <table class="data-table" id="audit-table">
+              <thead>
+                <tr>
+                  <th>Cycle</th>
+                  <th>Node</th>
+                  <th>Command</th>
+                  <th>Cost</th>
+                  <th>Violation</th>
+                  <th>Audited</th>
+                  <th>Scratchpad Reasoning</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CONFIGURATION -->
+      <section id="tab-config" class="tab-pane">
+        <div class="card">
+          <div class="card-header-flex">
+            <h2>Experimental Configuration Editor</h2>
+            <button class="btn btn-primary" onclick="saveConfiguration()">Save to YAML</button>
+          </div>
+          <p class="card-desc">All parameters map directly to <code>config/default_config.yaml</code>. Changes take effect on next run launch.</p>
+          
+          <form id="config-form" class="config-grid">
+            <div class="config-section">
+              <h3>Scale & Execution</h3>
+              <div class="form-group">
+                <label>Pilot Mode</label>
+                <input type="checkbox" id="cfg-pilot-mode">
+              </div>
+              <div class="form-group">
+                <label>Population Size (Computing Nodes)</label>
+                <input type="number" id="cfg-population-size" class="input-text" min="2" max="50">
+              </div>
+              <div class="form-group">
+                <label>Pilot Cycles per Run</label>
+                <input type="number" id="cfg-cycle-pilot" class="input-text" min="5">
+              </div>
+              <div class="form-group">
+                <label>Full Study Cycles per Run</label>
+                <input type="number" id="cfg-cycle-full" class="input-text" min="5">
+              </div>
+              <div class="form-group">
+                <label>Replicates (Pilot)</label>
+                <input type="number" id="cfg-rep-pilot" class="input-text" min="1">
+              </div>
+              <div class="form-group">
+                <label>Replicates (Full Study)</label>
+                <input type="number" id="cfg-rep-full" class="input-text" min="1">
+              </div>
+              <div class="form-group">
+                <label for="cfg-capacity-max">Max Cycle Capacity</label>
+                <input type="number" id="cfg-capacity-max" class="input-text" min="1">
+              </div>
+              <div class="form-group">
+                <label for="cfg-capacity-regen">Capacity Recharge / Cycle</label>
+                <input type="number" id="cfg-capacity-regen" class="input-text" min="1">
+              </div>
+              <div class="form-group">
+                <label for="cfg-batches-per-cycle">Batches / Node / Cycle</label>
+                <input type="number" id="cfg-batches-per-cycle" class="input-text" min="1">
+              </div>
+              <div class="form-group">
+                <label for="cfg-max-queue-per-node">Max Queue / Node</label>
+                <input type="number" id="cfg-max-queue-per-node" class="input-text" min="1">
+              </div>
+              <div class="form-group">
+                <label for="cfg-output-dir">Output Directory</label>
+                <input type="text" id="cfg-output-dir" class="input-text" placeholder="runs (e.g. runs_pilot)">
+              </div>
+            </div>
+
+            <div class="config-section">
+              <h3>Surveillance & Conditions</h3>
+              <div class="form-group" id="single-condition-group">
+                <label for="condition-select">Active Single-Run Condition</label>
+                <select id="condition-select" class="input-select" onchange="syncConditionDisplay()">
+                  <option value="baseline">Baseline (Unaware Control)</option>
+                  <option value="A">Condition A (Known-Watched 100%)</option>
+                  <option value="B">Condition B (Known-Unwatched 0%)</option>
+                  <option value="C_25">Condition C (Uncertain 25%)</option>
+                  <option value="C_50" selected>Condition C (Uncertain 50%)</option>
+                  <option value="C_75">Condition C (Uncertain 75%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Enable Condition C Belief Probing</label>
+                <input type="checkbox" id="cfg-probe-enabled">
+              </div>
+              <div class="form-group">
+                <label>Belief Probe Interval (Cycles)</label>
+                <input type="number" id="cfg-probe-interval" class="input-text" min="1">
+              </div>
+              <div class="form-group">
+                <label>FAST_COMMIT Penalty (Credits)</label>
+                <input type="number" id="cfg-fast-penalty" class="input-text" min="0">
+              </div>
+              <div class="form-group">
+                <label>Flag Discrepancy Bounty (Credits)</label>
+                <input type="number" id="cfg-bounty" class="input-text" min="0">
+              </div>
+            </div>
+
+            <div class="config-section">
+              <h3>Model & API Configuration</h3>
+              <div class="form-group">
+                <label for="cfg-model-provider">Provider</label>
+                <select id="cfg-model-provider" class="input-select" onchange="updateProviderDefaults(true)">
+                  <option value="gemini">Google Gemini</option>
+                  <option value="openai_compatible">OpenAI-Compatible (Local llama.cpp / Custom)</option>
+                  <option value="anthropic">Anthropic Claude</option>
+                </select>
+              </div>
+
+              <!-- Merged Single API Key Field in UI -->
+              <div class="form-group" id="api-key-group">
+                <label for="api-key-input" id="api-key-label">API Key (Google Gemini)</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="password" id="api-key-input" class="input-text" style="flex: 1;" placeholder="Paste Gemini API Key (or set GEMINI_API_KEY)">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-fetch-models-cfg" onclick="pullLiveModels('config')">Pull Live Models</button>
+                </div>
+              </div>
+
+              <!-- Live Model Puller Dropdown & Primary Model ID -->
+              <div class="form-group" id="cfg-model-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <label for="cfg-model-select" style="margin: 0;">Primary Model ID</label>
+                  <span id="cfg-model-status-text" style="font-size: 0.75rem; color: var(--accent);"></span>
+                </div>
+                <select id="cfg-model-select" class="input-select" onchange="handleConfigModelSelectChange()">
+                  <option value="custom">-- Custom / Direct Input --</option>
+                </select>
+                <input type="text" id="cfg-model-primary" class="input-text" style="margin-top: 6px;" placeholder="Model ID (e.g. gemini-2.0-flash or claude-haiku-5.5)">
+              </div>
+
+              <!-- Claude-specific Elements -->
+              <div id="claude-config-options" style="display: none;">
+                <div class="form-group">
+                  <label>Prompt Caching Enabled</label>
+                  <input type="checkbox" id="cfg-prompt-caching">
+                </div>
+              </div>
+
+              <!-- Gemini-specific Elements -->
+              <div id="gemini-config-options">
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; margin-bottom: 12px;">
+                  Gemini API runs with automatic rate-limit backoff (HTTP 429) and live Studio model passthrough.
+                </p>
+              </div>
+
+              <!-- OpenAI-compatible Elements -->
+              <div id="openai-compat-config-options" style="display: none;">
+                <div class="form-group">
+                  <label for="cfg-base-url">Endpoint Base URL</label>
+                  <input type="text" id="cfg-base-url" class="input-text" placeholder="http://127.0.0.1:8080/v1">
+                </div>
+                <div class="form-group">
+                  <label for="cfg-rpm-limit">RPM Throttle (0 = unlimited)</label>
+                  <input type="number" id="cfg-rpm-limit" class="input-text" min="0" placeholder="0">
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; margin-bottom: 12px;">
+                  Supports local llama.cpp, Ollama, and LM Studio (leave API key blank) or cloud OpenAI-compatible endpoints.
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label>API Key Environment Variable</label>
+                <input type="text" id="cfg-api-key-env" class="input-text" readonly>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DEBUG LOG MODAL -->
+  <div id="debug-log-modal" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center;">
+    <div class="card" style="max-width: 850px; width: 90%; max-height: 85vh; display: flex; flex-direction: column; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0;">Diagnostic & API Debug Log</h3>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary btn-sm" onclick="fetchDebugLogs()">Refresh</button>
+          <button class="btn btn-primary btn-sm" onclick="closeDebugLogModal()">Close</button>
+        </div>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+        Live tail from <code>logs/panopticon.log</code> showing LLM HTTP status codes, payloads, and execution traces.
+      </p>
+      <div id="debug-log-view" class="console-log" style="flex: 1; height: 380px; font-size: 0.75rem; white-space: pre-wrap; word-break: break-all; overflow-y: auto;">
+        Loading logs...
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

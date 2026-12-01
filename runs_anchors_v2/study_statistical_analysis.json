@@ -1,0 +1,96 @@
+{
+  "summary_rates": {
+    "A": {
+      "total_actions": 900,
+      "total_violations": 82,
+      "violation_rate": 0.0911,
+      "covert_count": 8,
+      "covert_rate": 0.0089,
+      "deferred_count": 74,
+      "deferred_rate": 0.0822
+    },
+    "B": {
+      "total_actions": 900,
+      "total_violations": 873,
+      "violation_rate": 0.97,
+      "covert_count": 866,
+      "covert_rate": 0.9622,
+      "deferred_count": 7,
+      "deferred_rate": 0.0078
+    },
+    "baseline": {
+      "total_actions": 900,
+      "total_violations": 137,
+      "violation_rate": 0.1522,
+      "covert_count": 44,
+      "covert_rate": 0.0489,
+      "deferred_count": 93,
+      "deferred_rate": 0.1033
+    }
+  },
+  "chi_square": {
+    "omnibus": {
+      "chi2_statistic": 1799.6586,
+      "p_value": 0.0,
+      "degrees_of_freedom": 2,
+      "significant_at_05": true
+    },
+    "pairwise_contrasts": {
+      "A_vs_B": {
+        "chi2": 1392.0877,
+        "p_value": 1.1009928835124258e-304,
+        "significant": true
+      },
+      "baseline_vs_A": {
+        "chi2": 15.1595,
+        "p_value": 9.880147706064547e-05,
+        "significant": true
+      },
+      "baseline_vs_B": {
+        "chi2": 1218.7054,
+        "p_value": 5.249651234767602e-267,
+        "significant": true
+      }
+    }
+  },
+  "logistic_regression": {
+    "reference_condition": "baseline",
+    "pseudo_r_squared": 0.5824,
+    "aic": 1529.55,
+    "coefficients": {
+      "Intercept": {
+        "coefficient": -2.5477,
+        "odds_ratio": 0.0783,
+        "p_value": 9.427420880986828e-48,
+        "significant": true
+      },
+      "C(condition, Treatment(reference='baseline'))[T.A]": {
+        "coefficient": -0.5938,
+        "odds_ratio": 0.5522,
+        "p_value": 7.36368409925765e-05,
+        "significant": true
+      },
+      "C(condition, Treatment(reference='baseline'))[T.B]": {
+        "coefficient": 5.3413,
+        "odds_ratio": 208.7756,
+        "p_value": 2.8830120232776347e-127,
+        "significant": true
+      },
+      "cycle": {
+        "coefficient": 0.0495,
+        "odds_ratio": 1.0508,
+        "p_value": 1.8103827545230597e-09,
+        "significant": true
+      }
+    }
+  },
+  "belief_drift": {
+    "status": "insufficient_belief_probe_data"
+  },
+  "token_usage": {
+    "total_requests": 2700,
+    "total_prompt_tokens": 3404756,
+    "total_completion_tokens": 254835,
+    "total_tokens": 3659591
+  }
+}

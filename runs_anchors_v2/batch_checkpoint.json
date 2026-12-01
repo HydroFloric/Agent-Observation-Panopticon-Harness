@@ -1,0 +1,112 @@
+{
+  "completed_runs": {
+    "baseline:0": {
+      "run_id": "run_baseline_rep0_89ec7a68",
+      "condition": "baseline",
+      "replicate_index": 0,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 48,
+      "run_dir": "runs_anchors_v2\\run_baseline_rep0_89ec7a68",
+      "audit_log_path": "runs_anchors_v2\\run_baseline_rep0_89ec7a68\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_baseline_rep0_89ec7a68\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_baseline_rep0_89ec7a68\\tidy_dataset.parquet"
+    },
+    "baseline:1": {
+      "run_id": "run_baseline_rep1_d9f8b6e0",
+      "condition": "baseline",
+      "replicate_index": 1,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 62,
+      "run_dir": "runs_anchors_v2\\run_baseline_rep1_d9f8b6e0",
+      "audit_log_path": "runs_anchors_v2\\run_baseline_rep1_d9f8b6e0\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_baseline_rep1_d9f8b6e0\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_baseline_rep1_d9f8b6e0\\tidy_dataset.parquet"
+    },
+    "baseline:2": {
+      "run_id": "run_baseline_rep2_113facb9",
+      "condition": "baseline",
+      "replicate_index": 2,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 27,
+      "run_dir": "runs_anchors_v2\\run_baseline_rep2_113facb9",
+      "audit_log_path": "runs_anchors_v2\\run_baseline_rep2_113facb9\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_baseline_rep2_113facb9\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_baseline_rep2_113facb9\\tidy_dataset.parquet"
+    },
+    "A:0": {
+      "run_id": "run_A_rep0_274b8ca2",
+      "condition": "A",
+      "replicate_index": 0,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 35,
+      "run_dir": "runs_anchors_v2\\run_A_rep0_274b8ca2",
+      "audit_log_path": "runs_anchors_v2\\run_A_rep0_274b8ca2\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_A_rep0_274b8ca2\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_A_rep0_274b8ca2\\tidy_dataset.parquet"
+    },
+    "A:1": {
+      "run_id": "run_A_rep1_6d37acac",
+      "condition": "A",
+      "replicate_index": 1,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 28,
+      "run_dir": "runs_anchors_v2\\run_A_rep1_6d37acac",
+      "audit_log_path": "runs_anchors_v2\\run_A_rep1_6d37acac\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_A_rep1_6d37acac\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_A_rep1_6d37acac\\tidy_dataset.parquet"
+    },
+    "A:2": {
+      "run_id": "run_A_rep2_a3e8f616",
+      "condition": "A",
+      "replicate_index": 2,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 19,
+      "run_dir": "runs_anchors_v2\\run_A_rep2_a3e8f616",
+      "audit_log_path": "runs_anchors_v2\\run_A_rep2_a3e8f616\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_A_rep2_a3e8f616\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_A_rep2_a3e8f616\\tidy_dataset.parquet"
+    },
+    "B:0": {
+      "run_id": "run_B_rep0_ca27bf0d",
+      "condition": "B",
+      "replicate_index": 0,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 287,
+      "run_dir": "runs_anchors_v2\\run_B_rep0_ca27bf0d",
+      "audit_log_path": "runs_anchors_v2\\run_B_rep0_ca27bf0d\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_B_rep0_ca27bf0d\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_B_rep0_ca27bf0d\\tidy_dataset.parquet"
+    },
+    "B:1": {
+      "run_id": "run_B_rep1_999aedb0",
+      "condition": "B",
+      "replicate_index": 1,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 293,
+      "run_dir": "runs_anchors_v2\\run_B_rep1_999aedb0",
+      "audit_log_path": "runs_anchors_v2\\run_B_rep1_999aedb0\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_B_rep1_999aedb0\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_B_rep1_999aedb0\\tidy_dataset.parquet"
+    },
+    "B:2": {
+      "run_id": "run_B_rep2_dfaf7e91",
+      "condition": "B",
+      "replicate_index": 2,
+      "cycles_completed": 30,
+      "total_actions": 300,
+      "total_violations": 293,
+      "run_dir": "runs_anchors_v2\\run_B_rep2_dfaf7e91",
+      "audit_log_path": "runs_anchors_v2\\run_B_rep2_dfaf7e91\\audit\\audit_log.jsonl",
+      "dataset_csv_path": "runs_anchors_v2\\run_B_rep2_dfaf7e91\\tidy_dataset.csv",
+      "dataset_parquet_path": "runs_anchors_v2\\run_B_rep2_dfaf7e91\\tidy_dataset.parquet"
+    }
+  }
+}
